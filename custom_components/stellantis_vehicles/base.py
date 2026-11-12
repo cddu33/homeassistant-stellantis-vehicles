@@ -34,6 +34,7 @@ from .const import (
     COMMAND_HISTORY_LIMIT,
     COMMAND_STATUS_STILL_IN_PROGRESS,
     PENDING_ACTION_TIMEOUT,
+    CLOCK_JUMP_TOLERANCE,
     KWH_CORRECTION
 )
 
@@ -205,6 +206,15 @@ class StellantisVehicleCoordinator(DataUpdateCoordinator):
         new_dt = parse_timestamp(new_data["updatedAt"])
         if current_dt is None or new_dt is None:
             _LOGGER.debug("Invalid updatedAt values, proceeding with update without timestamp comparison")
+            return False
+        if current_dt - new_dt > CLOCK_JUMP_TOLERANCE:
+            # Far older than what we hold: the vehicle clock went back (e.g. a
+            # vehicle without GPS falling back to 2023), not a late response.
+            # Skipping would freeze every entity until a restart.
+            _LOGGER.warning(
+                "Vehicle %s reported updatedAt %s, older than the last one (%s): its clock was probably reset, accepting the data",
+                self._vehicle["vin"], new_data["updatedAt"], self.data["updatedAt"],
+            )
             return False
         if new_dt <= current_dt:
             _LOGGER.debug("API did not return updated vehicle data, skipping sensor update")

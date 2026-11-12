@@ -14,6 +14,7 @@ from ...exceptions import CommunicationError, RateLimitException
 from .mqtt_event import event_content
 
 from ...const import (
+    CLOCK_JUMP_TOLERANCE,
     SUPPORTED_FEATURES_RETRY_DELAYS,
     VEHICLE_TYPE_ELECTRIC,
     VEHICLE_TYPE_HYBRID
@@ -168,7 +169,15 @@ class PsaVehicleCoordinator(StellantisVehicleCoordinator):
             return True
 
         key = (timestamp, counter)
-        if self._mqtt_last_key is not None and key < self._mqtt_last_key:
+        if self._mqtt_last_key is not None and self._mqtt_last_key[0] - timestamp > CLOCK_JUMP_TOLERANCE:
+            # Far older than the last event: the vehicle clock went back (e.g.
+            # no GPS time, falling back to 2023). Restart the sequence instead
+            # of discarding every event from now on.
+            _LOGGER.warning(
+                "MQTT event for %s dated %s, older than the last one (%s): vehicle clock probably reset, accepting it",
+                self._vehicle["vin"], event.get("timestamp"), self._mqtt_last_key[0].isoformat(),
+            )
+        elif self._mqtt_last_key is not None and key < self._mqtt_last_key:
             _LOGGER.debug(
                 "Discarding out-of-order MQTT event for %s (key %s < last accepted %s)",
                 self._vehicle["vin"], key, self._mqtt_last_key,
