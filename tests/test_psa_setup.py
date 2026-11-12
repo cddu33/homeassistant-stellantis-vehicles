@@ -32,7 +32,7 @@ STATUS = {
 
 EXPECTED_ENTITIES = {
     "binary_sensor": ['alarm', 'battery_charging', 'battery_charging_limit', 'battery_plugged', 'belt_driver', 'belt_passenger', 'command_pending', 'daylight', 'door_driver', 'door_passenger', 'door_rear_left', 'door_rear_right', 'door_trunk', 'doors', 'engine', 'moving', 'preconditioning', 'privacy', 'remote_commands'],
-    "button": ['charge_limit_off', 'charge_limit_on', 'charge_start', 'charge_stop', 'doors_lock', 'doors_unlock', 'horn', 'lights', 'preconditioning_start', 'preconditioning_stop', 'wakeup'],
+    "button": ['charge_delayed', 'charge_limit_off', 'charge_limit_on', 'charge_start', 'charge_stop', 'doors_lock', 'doors_unlock', 'horn', 'lights', 'preconditioning_start', 'preconditioning_stop', 'wakeup'],
     "device_tracker": ['vehicle'],
     "number": ['battery_charging_limit', 'refresh_interval'],
     "sensor": ['autonomy', 'battery', 'battery_capacity', 'battery_charging_end', 'battery_charging_rate', 'battery_charging_type', 'battery_health_capacity', 'battery_health_resistance', 'battery_residual', 'command_status', 'days_before_maintenance', 'driving_behavior', 'last_charge', 'last_trip', 'mileage', 'mileage_before_maintenance', 'service_battery_voltage', 'speed', 'temperature', 'type'],
